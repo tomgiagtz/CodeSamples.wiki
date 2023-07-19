@@ -3,7 +3,7 @@
 Designing and implementing gameplay features is incredibly rewarding. Here is a collection of abilities, AI, state machines, and other gameplay elements I built.
 
 ***
-![](https://cdn.discordapp.com/attachments/897536479503454302/946483967341776936/CamChanges.gif)
+![](https://github.com/tomgiagtz/CodeSamples/blob/main/Media/BeanBandits/camchanges.gif)
 ## Bean Bandits | Player Generated Boardgame
 
 The idea from this was _loaned_ from [Betrayal at the House on the Hill](https://boardgamegeek.com/boardgame/10547/betrayal-house-hill).
