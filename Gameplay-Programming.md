@@ -15,38 +15,38 @@ There is a deck of cards that represents passages through a temple. As players e
 ### Tiles
 Each passage is represented as a Tile implemented using a state machine:
 ```c#
-public void OnPlayerEnterTile(PawnPlayerController _player) {
-        
-        switch (tileType) {
-            case TileType.Start:
-                if (debug.showDebug && debug.logState) Debug.Log("Player entered start tile");
-                Vector2Int playerHomePos = BoardManager.Instance.GetStartPosition((int) _player.playerIndex);
+public void OnPlayerEnterTile(PawnPlayerController _player) {    
+    switch (tileType) {
+        case TileType.Start:
+            if (debug.showDebug && debug.logState) Debug.Log("Player entered start tile");
+            Vector2Int playerHomePos = BoardManager.Instance.GetStartPosition((int) _player.playerIndex);
 
-                if (playerHomePos == position) {
-                   _player.StashRelics();
-                }
+            if (playerHomePos == position) {
+                _player.StashRelics();
+            }
+        break;
+        case TileType.Trap:
+            if (debug.showDebug && debug.logState) Debug.Log("Player entered trap tile");
+            _player.numMovesSinceSpecialTile = 0;
+            animator.HandleTrapTile(_player, () => _player.HandleTrap());
             break;
-            case TileType.Trap:
-                if (debug.showDebug && debug.logState) Debug.Log("Player entered trap tile");
-                _player.numMovesSinceSpecialTile = 0;
-                animator.HandleTrapTile(_player, () => _player.HandleTrap());
-                break;
-            case TileType.Treasure:
-                if (debug.showDebug && debug.logState) Debug.Log("Player entered treasure tile");
-                if (!animator.hasGem) return;
-                if (_player.AddRelic()) {
-                    animator.MoveGemToPlayer(_player);
-                } else {
-                    if (debug.showDebug && debug.logState) Debug.Log("Player has no room for relic");
-                    animator.MoveGemToPlayer(_player, canPlayerHold: false);
-                }
-                _player.numMovesSinceSpecialTile = 0;
-                // animator.SetState(TileState.Error);
-                break;
-            default:
-                _player.numMovesSinceSpecialTile++;
-                break;
-        }
+        case TileType.Treasure:
+            if (debug.showDebug && debug.logState) Debug.Log("Player entered treasure tile");
+            if (!animator.hasGem) return;
+            if (_player.AddRelic()) {
+                animator.MoveGemToPlayer(_player);
+            } else {
+                if (debug.showDebug && debug.logState) Debug.Log("Player has no room for relic");
+                animator.MoveGemToPlayer(_player, canPlayerHold: false);
+            }
+            _player.numMovesSinceSpecialTile = 0;
+            // animator.SetState(TileState.Error);
+            break;
+        default:
+            _player.numMovesSinceSpecialTile++;
+            break;
+    }
+}
 ```
 
 Tiles are **not** MonoBehaviors, they act as a Model in the MVC design pattern. A ScriptableObject defines each type of tile, and holds a reference to a set of Prefabs, which are selected at random when a tile is chosen:
@@ -85,9 +85,6 @@ public class TileData : ScriptableObject {
     }
 }
 
-
-
-
 public enum TileType {
         Corner,
         Cross,
@@ -100,32 +97,32 @@ public enum TileType {
 }
 ```
 
-Finally, the TileAnimator class is a MonoBehavior and acts as a View class from MVC. Given a tile, it represents the visuals of a tile, and instances and animates the prefab. All animations are done using a [Tweening library from Surge](https://surge.pixelplacement.com/tween.html)
+Finally, the TileAnimator class is a MonoBehavior and acts as a View class from MVC. Given a tile, it represents the visuals of a tile, and instances and animates the prefab. All animations are done using a [Tweening library from Surge](https://surge.pixelplacement.com/tween.html).
 ```c#
 // create visuals from tile data
 public void SetType(TileData tileData) {
-        data = tileData;
-        hasGem = data.hasGem;
-        Mesh newMesh = Instantiate(data.mesh);
-        meshFilter.sharedMesh = newMesh;
-        if (data.tileType == TileType.Hidden && state != TileState.Highlighted) {
-            HideMesh();
-        }
-        
-        if (data.GetPrefab() != null && decoPrefab == null) {
-            decoPrefab = Instantiate(data.GetPrefab(), transform);
-        }   
+    data = tileData;
+    hasGem = data.hasGem;
+    Mesh newMesh = Instantiate(data.mesh);
+    meshFilter.sharedMesh = newMesh;
+    if (data.tileType == TileType.Hidden && state != TileState.Highlighted) {
+        HideMesh();
+    }
+    
+    if (data.GetPrefab() != null && decoPrefab == null) {
+        decoPrefab = Instantiate(data.GetPrefab(), transform);
+    }   
 }
 
 // animate rotation of tile
  public void SetRotation(Direction dir, bool animate = true) {
-        rotation = dir;
-        
-        if (animate) {
-            Tween.Rotation(transform, Tile.DirectionToEulerAngles(dir), 0.5f, 0, Tween.EaseInOut);
-        } else {
-            transform.rotation = Quaternion.Euler(Tile.DirectionToEulerAngles(dir));
-        }
+    rotation = dir;
+    
+    if (animate) {
+        Tween.Rotation(transform, Tile.DirectionToEulerAngles(dir), 0.5f, 0, Tween.EaseInOut);
+    } else {
+        transform.rotation = Quaternion.Euler(Tile.DirectionToEulerAngles(dir));
+    }
 } 
 ```
 
