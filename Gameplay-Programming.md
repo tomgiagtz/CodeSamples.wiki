@@ -47,6 +47,53 @@ public void OnPlayerEnterTile(PawnPlayerController _player) {
 
 Tiles are **not** MonoBehaviors, they act as a Model in the MVC design pattern. A ScriptableObject defines each type of tile, and holds a reference to a set of Prefabs, which are selected at random when a tile is chosen:
 ```c#
+[CreateAssetMenu(fileName = "Tile", menuName = "Board Game Objects/Tile", order = 1)]
+public class TileData : ScriptableObject {
+
+    public TileType tileType;
+    public Mesh mesh;
+
+    public GameObject[] prefabs;
+    
+    public bool endsTurnOnReveal;
+    public bool hasGem = false;
+
+
+    [Tooltip("[North, East, South, West]")]
+    public bool[] connections = new bool[] {true, true, true, true};
+
+
+    public int GetNumConnections() {
+        int res = 0;
+        for (int i = 0; i < connections.Length; i++) {
+            if (connections[i]) {
+                res++;
+            }
+        }
+        return res;
+    }
+
+    public GameObject GetPrefab() {
+        if (prefabs != null && prefabs.Length > 0) {
+            return prefabs[Random.Range(0, prefabs.Length)];
+        }
+        return null;
+    }
+}
+
+
+
+
+public enum TileType {
+        Corner,
+        Cross,
+        Tcross,
+        Hall,
+        Start,
+        Treasure,
+        Trap,
+        Hidden
+}```
 
 
 
